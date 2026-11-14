@@ -1,0 +1,55 @@
+name: Deploy to Production
+
+on:
+    workflow_dispatch:
+
+concurrency:
+    group: production-deploy
+    cancel-in-progress: false
+
+jobs:
+    deploy:
+        name: Deploy to Production
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+
+        steps:
+            - name: Setup SSH
+              run: |
+                  mkdir -p ~/.ssh
+                  chmod 700 ~/.ssh
+                  printf '%s' "${{ secrets.SSH_PRIVATE_KEY }}" | base64 -d > ~/.ssh/deploy_key
+                  chmod 600 ~/.ssh/deploy_key
+                  ssh-keyscan -p ${{ secrets.SSH_PORT }} -H ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
+                  chmod 644 ~/.ssh/known_hosts
+
+            - name: Deploy application
+              env:
+                  SSH_HOST: ${{ secrets.SSH_HOST }}
+                  SSH_PORT: ${{ secrets.SSH_PORT }}
+                  SSH_USER: ${{ secrets.SSH_USER }}
+                  DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+              run: |
+                  ssh \
+                      -i ~/.ssh/deploy_key \
+                      -o StrictHostKeyChecking=yes \
+                      -o UserKnownHostsFile=~/.ssh/known_hosts \
+                      -p "${SSH_PORT}" \
+                      "${SSH_USER}@${SSH_HOST}" \
+                      'bash -s' << REMOTE_SCRIPT
+                    set -e
+                    cd "${DEPLOY_PATH}"
+                    git reset --hard origin/main
+                    git pull
+                    composer install --prefer-dist --optimize-autoloader --no-dev
+                    php artisan optimize:clear
+                    php artisan filament:optimize-clear
+                    php artisan migrate --force
+                    php artisan queue:restart
+                    php artisan optimize
+                    php artisan filament:optimize
+                    npm install
+                    npm run build
+                    sudo -S service php8.5-fpm reload <<< ""
+                    echo "🚀 Application deployed!"
+                  REMOTE_SCRIPT
