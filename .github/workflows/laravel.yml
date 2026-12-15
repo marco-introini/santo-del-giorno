@@ -15,13 +15,21 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - name: Copy .env
         run: php -r "file_exists('.env') || copy('.env.example', '.env');"
       - name: Configure FluxUI
         run: composer config http-basic.composer.fluxui.dev "${{secrets.FLUX_USERNAME}}" "${{secrets.FLUX_LICENSE_KEY}}"
       - name: Install Dependencies
         run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+      - name: Build assets
+        run: |
+          npm ci
+          npm run build
       - name: Generate key
         run: php artisan key:generate
       - name: Directory Permissions
