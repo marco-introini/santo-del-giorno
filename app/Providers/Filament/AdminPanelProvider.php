@@ -13,6 +13,7 @@ use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
+use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -33,8 +34,15 @@ class AdminPanelProvider extends PanelProvider
             ->profile(EditProfile::class, isSimple: false)
             ->darkMode(false)
             ->colors([
-                'primary' => Color::Red,
+                'primary' => Color::hex('#9E2A2B'),
+                'gray' => Color::Stone,
             ])
+            ->font('Inter')
+            ->brandName('Santo del Giorno')
+            ->brandLogo(fn (): View => view('filament.brand', ['etichetta' => 'Admin']))
+            ->brandLogoHeight('2rem')
+            ->favicon(asset('images/logo_icon.png'))
+            ->viteTheme('resources/css/filament/theme.css')
             ->unsavedChangesAlerts(fn () => app()->isProduction())
             ->discoverResources(in: app_path('Filament/Admin/Resources'), for: 'App\\Filament\\Admin\\Resources')
             ->discoverPages(in: app_path('Filament/Admin/Pages'), for: 'App\\Filament\\Admin\\Pages')

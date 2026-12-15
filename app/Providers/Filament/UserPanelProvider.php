@@ -13,6 +13,7 @@ use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
+use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -28,6 +29,7 @@ class UserPanelProvider extends PanelProvider
         return $panel
             ->id('user')
             ->path('user')
+            ->viteTheme('resources/css/filament/theme.css')
             ->darkMode(false)
             ->login()
             ->registration()
@@ -35,8 +37,14 @@ class UserPanelProvider extends PanelProvider
             ->profile(EditProfile::class, isSimple: false)
             ->passwordReset()
             ->colors([
-                'primary' => Color::Violet,
+                'primary' => Color::hex('#9E2A2B'),
+                'gray' => Color::Stone,
             ])
+            ->font('Inter')
+            ->brandName('Santo del Giorno')
+            ->brandLogo(fn (): View => view('filament.brand'))
+            ->brandLogoHeight('2rem')
+            ->favicon(asset('images/logo_icon.png'))
             ->discoverResources(in: app_path('Filament/User/Resources'), for: 'App\\Filament\\User\\Resources')
             ->discoverPages(in: app_path('Filament/User/Pages'), for: 'App\\Filament\\User\\Pages')
             ->pages([
