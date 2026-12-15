@@ -4,6 +4,10 @@ use App\Livewire\CercaSantoPerData;
 use App\Models\Santo;
 use Livewire\Livewire;
 
+beforeEach(function (): void {
+    $this->freezeTime();
+});
+
 it('renders successfully', function (): void {
     Livewire::test(CercaSantoPerData::class)
         ->assertStatus(200);

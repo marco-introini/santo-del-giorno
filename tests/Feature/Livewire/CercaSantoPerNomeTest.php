@@ -84,3 +84,13 @@ test('il nome arriva dalla query string della ricerca rapida', function (): void
         ->assertSee($cercato->nome)
         ->assertDontSee($altro->nome);
 });
+
+test('il nome dalla query string viene ripulito dagli spazi e accorciato a 100 caratteri', function (): void {
+    Livewire::withQueryParams(['nome' => '  Francesco  '])
+        ->test(CercaSantoPerNome::class)
+        ->assertSet('nome', 'Francesco');
+
+    Livewire::withQueryParams(['nome' => str_repeat('a', 150)])
+        ->test(CercaSantoPerNome::class)
+        ->assertSet('nome', str_repeat('a', 100));
+});

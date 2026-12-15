@@ -7,6 +7,7 @@ use function Pest\Laravel\withoutVite;
 
 beforeEach(function (): void {
     withoutVite();
+    $this->freezeTime();
 });
 
 it('returns a successful response', function (): void {
