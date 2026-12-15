@@ -2,4 +2,4 @@
     'href' => '#'
 ])
 
-<a href="{{$href}}" class="underline text-violet-600 hover:text-violet-900">{{$slot}}</a>
+<a href="{{$href}}" {{ $attributes->class('text-liturgico underline-offset-4 hover:underline hover:text-liturgico-dark') }}>{{$slot}}</a>

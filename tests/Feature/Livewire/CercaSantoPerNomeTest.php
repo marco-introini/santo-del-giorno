@@ -11,7 +11,7 @@ test('mostra un santo', function (): void {
         ->assertStatus(200)
         ->assertSee($santo->nome)
         ->assertSee($santo->giorno)
-        ->assertSee($santo->mese);
+        ->assertSee($santo->nome_mese);
 });
 
 test('la ricerca torna il santo', function (): void {
@@ -22,7 +22,7 @@ test('la ricerca torna il santo', function (): void {
         ->assertStatus(200)
         ->assertSee($santo->nome)
         ->assertSee($santo->giorno)
-        ->assertSee($santo->mese);
+        ->assertSee($santo->nome_mese);
 });
 
 test('la ricerca NON torna il santo se la query è diversa', function (): void {
@@ -45,7 +45,7 @@ test('la ricerca torna il santo con onomastico primario', function (): void {
         ->assertStatus(200)
         ->assertSee($santo->nome)
         ->assertSee($santo->giorno)
-        ->assertSee($santo->mese);
+        ->assertSee($santo->nome_mese);
 });
 
 test('la ricerca torna il santo con onomastico secondario', function (): void {
@@ -59,7 +59,7 @@ test('la ricerca torna il santo con onomastico secondario', function (): void {
         ->assertStatus(200)
         ->assertSee($santo->nome)
         ->assertSee($santo->giorno)
-        ->assertSee($santo->mese);
+        ->assertSee($santo->nome_mese);
 });
 
 test('la ricerca non torna il santo senza onomastico se imposto solo onomastico', function (): void {
@@ -72,4 +72,15 @@ test('la ricerca non torna il santo senza onomastico se imposto solo onomastico'
         ->set('onomastico', true)
         ->assertStatus(200)
         ->assertDontSee($santo->nome);
+});
+
+test('il nome arriva dalla query string della ricerca rapida', function (): void {
+    $cercato = Santo::factory()->create(['nome' => 'San Francesco di Sales']);
+    $altro = Santo::factory()->create(['nome' => 'Santa Chiara']);
+
+    Livewire::withQueryParams(['nome' => 'Francesco'])
+        ->test(CercaSantoPerNome::class)
+        ->assertSet('nome', 'Francesco')
+        ->assertSee($cercato->nome)
+        ->assertDontSee($altro->nome);
 });

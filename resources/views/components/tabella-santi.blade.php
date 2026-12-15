@@ -3,38 +3,34 @@
     'santi'
 ])
 
-
-
-<flux:table>
-    <flux:table.columns>
-        <flux:table.column>Santo</flux:table.column>
-        <flux:table.column>Giorno</flux:table.column>
-        <flux:table.column>Mese</flux:table.column>
-        <flux:table.column>Onomastico</flux:table.column>
-        <flux:table.column>Note</flux:table.column>
-    </flux:table.columns>
-
-    <flux:table.rows>
-        @foreach ($santi as $santo)
-            <flux:table.row :key="$santo->id">
-                <flux:table.cell class="flex items-center gap-3">
-                    {{ $santo->nome }}
-                </flux:table.cell>
-
-                <flux:table.cell class="whitespace-nowrap">{{ $santo->giorno }}</flux:table.cell>
-                <flux:table.cell class="whitespace-nowrap">{{ $santo->mese }}</flux:table.cell>
-
-                <flux:table.cell variant="strong">
-                    @if($santo->onomastico)
-                        <flux:badge color="emerald">Onomastico</flux:badge>
-                    @endif
-                    @if($santo->onomastico_secondario)
-                        <flux:badge color="yellow">Onomastico Secondario</flux:badge>
-                    @endif
-                </flux:table.cell>
-                <flux:table.cell variant="strong">{{ $santo->note }}</flux:table.cell>
-
-            </flux:table.row>
-        @endforeach
-    </flux:table.rows>
-</flux:table>
+<div class="overflow-x-auto rounded-2xl border border-rule bg-white">
+    <table class="w-full min-w-[640px] border-collapse text-[15px]">
+        <thead>
+        <tr class="text-left text-[13px] uppercase tracking-wider text-ink-muted">
+            <th class="border-b border-rule px-5 py-3.5 font-semibold">Santo</th>
+            <th class="border-b border-rule px-5 py-3.5 font-semibold">Data</th>
+            <th class="border-b border-rule px-5 py-3.5 font-semibold">Onomastico</th>
+            <th class="border-b border-rule px-5 py-3.5 font-semibold">Note</th>
+        </tr>
+        </thead>
+        <tbody>
+        @forelse ($santi as $santo)
+            <tr wire:key="{{ $santo->id }}" class="[&>td]:border-b [&>td]:border-paper-deep last:[&>td]:border-b-0">
+                <td class="px-5 py-4 font-serif text-lg">{{ $santo->nome }}</td>
+                <td class="whitespace-nowrap px-5 py-4">
+                    <span class="inline-flex items-baseline gap-1.5">
+                        <strong class="font-serif text-xl text-liturgico">{{ $santo->giorno }}</strong>
+                        {{ $santo->nome_mese }}
+                    </span>
+                </td>
+                <td class="px-5 py-4"><x-badge-onomastico :santo="$santo"/></td>
+                <td class="px-5 py-4 text-ink-soft">{{ $santo->note }}</td>
+            </tr>
+        @empty
+            <tr>
+                <td colspan="4" class="px-5 py-10 text-center text-ink-muted">Nessun santo trovato.</td>
+            </tr>
+        @endforelse
+        </tbody>
+    </table>
+</div>

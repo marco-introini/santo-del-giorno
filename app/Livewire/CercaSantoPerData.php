@@ -16,10 +16,17 @@ class CercaSantoPerData extends Component
 
     public Collection $onomasticiSecondari;
 
-    public function __construct()
+    /**
+     * Giorno e mese possono arrivare dalla ricerca rapida in home (?giorno=15&mese=12);
+     * valori assenti o fuori intervallo ripiegano sulla data di oggi.
+     */
+    public function mount(): void
     {
-        $this->giorno = now()->day;
-        $this->mese = now()->month;
+        $giorno = request()->integer('giorno');
+        $mese = request()->integer('mese');
+
+        $this->giorno = $giorno >= 1 && $giorno <= 31 ? $giorno : now()->day;
+        $this->mese = $mese >= 1 && $mese <= 12 ? $mese : now()->month;
     }
 
     public function render()

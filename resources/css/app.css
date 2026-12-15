@@ -4,6 +4,23 @@
 
 @plugin "@tailwindcss/typography";
 
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Fraunces', Georgia, ui-serif, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --color-ink: #1C1B33;
+  --color-ink-soft: #4A4860;
+  --color-ink-muted: #6B6880;
+  --color-ink-line: #33314F;
+  --color-paper: #FAF8F4;
+  --color-paper-deep: #F0EBE2;
+  --color-rule: #E6E1D8;
+  --color-rule-strong: #CFC8BB;
+  --color-liturgico: #9E2A2B;
+  --color-liturgico-dark: #6E1B1C;
+}
+
 /*
   The default border color has changed to `currentColor` in Tailwind CSS v4,
   so we've added these compatibility styles to make sure everything still

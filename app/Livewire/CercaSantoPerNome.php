@@ -15,6 +15,14 @@ class CercaSantoPerNome extends Component
 
     public bool $onomastico = false;
 
+    /**
+     * Il nome può arrivare dalla ricerca rapida in home (?nome=Francesco).
+     */
+    public function mount(): void
+    {
+        $this->nome = request()->string('nome')->trim()->limit(100, '')->toString();
+    }
+
     public function render()
     {
         $query = Santo::query()->where('nome', 'like', '%'.$this->nome.'%');

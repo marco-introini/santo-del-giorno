@@ -1,8 +1,8 @@
 <?php
 
+use App\Models\Santo;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use App\Models\Santo;
 
 it('has a fonte relationship', function (): void {
     $santo = new Santo;
@@ -26,4 +26,9 @@ it('casts attributes correctly', function (): void {
     expect($santo->onomastico)->toBeTrue()
         ->and($santo->onomastico_secondario)->toBeFalse()
         ->and($santo->evasa)->toBeTrue();
+});
+
+it('exposes the month name in italian', function (): void {
+    expect((new Santo(['mese' => 12]))->nome_mese)->toBe('dicembre')
+        ->and((new Santo(['mese' => 1]))->nome_mese)->toBe('gennaio');
 });

@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
-use Override;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+use Override;
 
 class Santo extends Model
 {
@@ -28,6 +30,18 @@ class Santo extends Model
             'onomastico_secondario' => 'boolean',
             'evasa' => 'boolean',
         ];
+    }
+
+    /**
+     * Nome del mese in italiano (es. "dicembre").
+     *
+     * @return Attribute<string, never>
+     */
+    protected function nomeMese(): Attribute
+    {
+        return Attribute::get(
+            fn (): string => Carbon::create(month: $this->mese)->locale('it')->translatedFormat('F'),
+        );
     }
 
     /**
