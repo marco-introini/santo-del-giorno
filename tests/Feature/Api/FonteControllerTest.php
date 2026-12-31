@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Fonte;
+use App\Models\Santo;
 use App\Models\User;
 
 use function Pest\Laravel\actingAs;
@@ -47,4 +48,16 @@ test('la chiamata a fonti imposta correttamente il valore last_api_call', functi
     get(route('fonte.show', $fonte));
 
     expect(User::query()->first()->last_api_call)->not->toBeNull();
+});
+
+test('la fonte riporta il numero dei propri santi', function (): void {
+    $fonte = Fonte::factory()->create();
+    Santo::factory()->count(2)->for($fonte)->create();
+    Santo::factory()->create();
+
+    get(route('fonte.show', $fonte))->assertJsonPath('data.attributes.numeroSanti', 2);
+});
+
+test('una fonte inesistente torna 404', function (): void {
+    get(route('fonte.show', 999))->assertNotFound();
 });

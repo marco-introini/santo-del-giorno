@@ -33,3 +33,23 @@ it('renders the edit segnalazione page and can update testo', function (): void 
 
     expect($record->refresh()->testo_segnalazione)->toBe('Nuovo testo');
 });
+
+it('closes the segnalazione with the evadi action and keeps the note on a later save', function (): void {
+    Filament::setCurrentPanel('admin');
+
+    $santo = Santo::factory()->create();
+    $this->actingAs(User::factory()->admin()->create());
+    $record = Segnalazione::factory()->create(['santo_id' => $santo->id, 'evasa' => false]);
+
+    Livewire::test(EditSegnalazione::class, ['record' => $record->getKey()])
+        ->callAction('evadi', ['note_chiusura' => 'Data corretta'])
+        ->assertHasNoFormErrors()
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $this->assertDatabaseHas(Segnalazione::class, [
+        'id' => $record->id,
+        'evasa' => true,
+        'note_chiusura' => 'Data corretta',
+    ]);
+});

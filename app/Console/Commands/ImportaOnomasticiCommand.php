@@ -2,11 +2,11 @@
 
 namespace App\Console\Commands;
 
-use Override;
 use App\Models\Fonte;
 use App\Models\Santo;
 use Exception;
 use Illuminate\Console\Command;
+use Override;
 
 class ImportaOnomasticiCommand extends Command
 {
@@ -16,7 +16,7 @@ class ImportaOnomasticiCommand extends Command
     #[Override]
     protected $description = 'Importa onomastici da file preso da https://luirig.altervista.org/calendario/onomast.htm';
 
-    public function handle(): void
+    public function handle(): int
     {
         $file = $this->argument('file');
 
@@ -51,7 +51,11 @@ class ImportaOnomasticiCommand extends Command
             fclose($file);
         } catch (Exception $e) {
             $this->error('Impossibile aprire il file. Errore: '.$e->getMessage());
+
+            return self::FAILURE;
         }
+
+        return self::SUCCESS;
     }
 
     private static function ottieniNumeroMese(string $monthName): ?int

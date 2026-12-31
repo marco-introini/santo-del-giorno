@@ -58,7 +58,7 @@ class UserResource extends Resource
                             ->content(fn (User $record): string => $record->created_at->format('d/m/Y H:i'))
                             ->label('Data Iscrizione'),
                         Placeholder::make('email_verified_at')
-                            ->content(fn (User $record): string => $record->email_verified_at->format('d/m/Y H:i'))
+                            ->content(fn (User $record): string => $record->email_verified_at?->format('d/m/Y H:i') ?? 'Non verificata')
                             ->label('Data Verifica Email'),
                         Placeholder::make('updated_at')
                             ->content(fn (User $record): string => $record->updated_at->format('d/m/Y H:i'))

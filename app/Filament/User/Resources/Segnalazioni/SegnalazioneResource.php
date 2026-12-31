@@ -91,8 +91,16 @@ class SegnalazioneResource extends Resource
                 ViewAction::make()->visible(fn (Segnalazione $record) => $record->evasa),
             ])
             ->toolbarActions([
-            ])
-            ->modifyQueryUsing(fn (Builder $query) => $query->where('user_id', '=', Auth::id()));
+            ]);
+    }
+
+    /**
+     * Limita ogni pagina della risorsa (non solo la tabella) alle segnalazioni dell'utente loggato.
+     */
+    #[Override]
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->where('user_id', Auth::id());
     }
 
     #[Override]

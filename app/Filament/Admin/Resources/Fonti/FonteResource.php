@@ -47,6 +47,7 @@ class FonteResource extends Resource
                     ->maxLength(255)
                     ->url(),
                 Textarea::make('note')
+                    ->required()
                     ->columnSpanFull(),
             ]);
     }

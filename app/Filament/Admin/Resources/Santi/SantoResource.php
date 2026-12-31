@@ -50,7 +50,8 @@ class SantoResource extends Resource
                     ->required()
                     ->maxLength(255),
                 Select::make('fonte_id')
-                    ->relationship('fonte', 'nome'),
+                    ->relationship('fonte', 'nome')
+                    ->required(),
                 TextInput::make('mese')
                     ->required()
                     ->numeric()

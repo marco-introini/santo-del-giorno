@@ -41,18 +41,22 @@ class SegnalazioniResource extends Resource
             ->components([
                 Select::make('user_id')
                     ->relationship('user', 'name')
-                    ->disabled(),
+                    ->required()
+                    ->disabledOn('edit'),
                 Select::make('santo_id')
-                    ->relationship('santo', 'nome'),
+                    ->relationship('santo', 'nome')
+                    ->required(),
                 Select::make('tipo_segnalazione')
                     ->options(TipoSegnalazione::class)
-                    ->disabled(),
+                    ->required()
+                    ->disabledOn('edit'),
                 Textarea::make('testo_segnalazione')
+                    ->required()
                     ->columnSpanFull()
                     ->rows(10),
                 Textarea::make('note_chiusura')
                     ->columnSpanFull()
-                    ->visible(fn (Segnalazione $record) => $record->evasa)
+                    ->visible(fn (?Segnalazione $record): bool => (bool) $record?->evasa)
                     ->rows(10),
             ]);
     }

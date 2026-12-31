@@ -2,13 +2,13 @@
 
 namespace App\Filament\Admin\Resources\Segnalazioni\Pages;
 
-use Override;
 use App\Filament\Admin\Resources\Segnalazioni\SegnalazioniResource;
 use App\Models\Segnalazione;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Forms\Components\Textarea;
 use Filament\Resources\Pages\EditRecord;
+use Override;
 
 class EditSegnalazione extends EditRecord
 {
@@ -29,6 +29,9 @@ class EditSegnalazione extends EditRecord
                 ->action(function (array $data, Segnalazione $record): void {
                     $record->evasa = true;
                     $record->note_chiusura = $data['note_chiusura'];
+                    $record->save();
+
+                    $this->refreshFormData(['note_chiusura']);
                 }),
         ];
     }

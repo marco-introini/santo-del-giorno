@@ -2,13 +2,13 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Support\Facades\Date;
-use Override;
 use App\Models\Fonte;
 use App\Models\Santo;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Date;
+use Override;
 
 class ImportaFileCathopediaCommand extends Command
 {
@@ -18,11 +18,11 @@ class ImportaFileCathopediaCommand extends Command
     #[Override]
     protected $description = 'Carica i dati da un file del formato DATA\nNome,Descrizione';
 
-    public function handle(): void
+    public function handle(): int
     {
         $file = $this->argument('file');
 
-        $this->info('Caricamento da ' . $file);
+        $this->info('Caricamento da '.$file);
 
         $fonte = Fonte::query()->firstOrCreate([
             'nome' => 'Cathopedia',
@@ -43,7 +43,7 @@ class ImportaFileCathopediaCommand extends Command
                         $giornoAttuale = $dataTime->day;
                         $meseAttuale = $dataTime->month;
                     } else {
-                        $this->error('Non è possibile trasformare la data ' . $line);
+                        $this->error('Non è possibile trasformare la data '.$line);
                     }
                 } else {
                     $parti = str($line)
@@ -62,8 +62,12 @@ class ImportaFileCathopediaCommand extends Command
             }
             fclose($file);
         } catch (Exception $e) {
-            $this->error('Impossibile aprire il file. Errore: ' . $e->getMessage());
+            $this->error('Impossibile aprire il file. Errore: '.$e->getMessage());
+
+            return self::FAILURE;
         }
+
+        return self::SUCCESS;
     }
 
     public static function convertiDataItalianoInDateTime($dataItaliano): ?Carbon
@@ -90,7 +94,8 @@ class ImportaFileCathopediaCommand extends Command
                 $partiData[1] = $mesiItalianoInglese[$partiData[1]];
                 $dataInglese = implode(' ', $partiData);
 
-                return Date::createFromFormat('j F', $dataInglese);
+                // Anno bisestile fisso, altrimenti il 29 febbraio diventerebbe 1 marzo
+                return Date::createFromFormat('j F Y', $dataInglese.' 2024');
             }
         }
 

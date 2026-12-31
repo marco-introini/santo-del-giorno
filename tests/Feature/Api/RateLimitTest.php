@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\RateLimiter;
 
 use function Pest\Laravel\actingAs;
+use function Pest\Laravel\get;
 use function Pest\Laravel\getJson;
 
 beforeEach(function (): void {
@@ -40,3 +41,7 @@ test('gli utenti autenticati diversi hanno rate limit separati', function (): vo
 test('gli utenti non autenticati non possono chiamare la API', function (): void {
     getJson(route('santo.index'))->assertUnauthorized();
 });
+
+test('una chiamata senza token torna 401 anche senza header Accept', function (string $url): void {
+    get($url)->assertUnauthorized()->assertJsonStructure(['message']);
+})->with(['/api/v1/santo', '/api/v1/fonte/1', '/api/user']);

@@ -85,3 +85,24 @@ test('può includere la fonte nella risposta del santo', function (): void {
     $response->assertStatus(200);
     expect($response->json('data.relationships.fonte'))->not->toBeNull();
 });
+
+test('la fonte viene inclusa nel santo solo se richiesta', function (): void {
+    $santo = Santo::factory()->create();
+
+    get(route('santo.show', $santo->id))->assertJsonMissingPath('data.includes.id');
+    get(route('santo.show', [$santo->id, 'include' => 'fonte']))->assertJsonPath('data.includes.id', $santo->fonte_id);
+});
+
+test('le note compaiono nel dettaglio ma non nella lista', function (): void {
+    $santo = Santo::factory()->create(['note' => 'Nota di prova']);
+
+    get(route('santo.show', $santo->id))->assertJsonPath('data.attributes.note', 'Nota di prova');
+    get(route('santo.index'))->assertJsonMissingPath('data.0.attributes.note');
+});
+
+test('la lista dei santi è paginata a dieci elementi', function (): void {
+    Santo::factory(11)->create();
+
+    get(route('santo.index'))->assertJsonCount(10, 'data')->assertJsonPath('meta.total', 11);
+    get(route('santo.index', ['page' => 2]))->assertJsonCount(1, 'data');
+});

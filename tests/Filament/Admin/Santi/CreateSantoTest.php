@@ -32,3 +32,13 @@ it('renders the create santo page and can create a record', function (): void {
 
     expect(Santo::query()->where('nome', 'San Test')->exists())->toBeTrue();
 });
+
+it('requires a fonte', function (): void {
+    Filament::setCurrentPanel('admin');
+    $this->actingAs(User::factory()->admin()->create());
+
+    Livewire::test(CreateSanto::class)
+        ->fillForm(['nome' => 'San Test', 'mese' => 5, 'giorno' => 12])
+        ->call('create')
+        ->assertHasFormErrors(['fonte_id' => 'required']);
+});
